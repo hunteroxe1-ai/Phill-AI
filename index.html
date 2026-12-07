@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Phill AI</title>
+
+    <!-- PWA Manifest & Icons -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Phill AI">
+
+    <style>
+        /* Kuchotsa mapadding ndi ma margin onse adziko lapansi */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000000; /* Mdima wandiweyani */
+        }
+
+        /* Chidebe chachikulu chomwe chimatambasula Lovable kupita pansi pa screen */
+        .app-container {
+            position: relative;
+            width: 100%;
+            /* Tikukankhira Lovable pansi ndi ma pixel 55 ndendende kuti baji igwere kunja kwa screen */
+            height: calc(100% + 55px); 
+            top: 0;
+            left: 0;
+        }
+
+        /* Iframe yotsegula tsamba lanu la Phill AI */
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* KHOMA LAKUDA KWAMBIRI (PREMIUM RESPONSIVE SHIELD) */
+        /* Ichi chitseka pansi ponse pamakompyuta ndi m'mafoni onse popanda kuthawa */
+        .premium-bottom-shield {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 55px; /* Msinkhu ochepa okhwima oti utseke baji yonse */
+            background-color: #000000; /* Mdima wosawoneka patali (Solid Black) */
+            z-index: 999999; /* Amakhala pamwamba pa chilichonse */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.8); /* Shadow pamanja kuti iyanjane ndi app */
+        }
+
+        /* Mawu amakono odzaza ulemu a dzina lanu pamwamba pa layer */
+        .branding-text {
+            color: rgba(255, 255, 255, 0.6); /* Mtundu owala mofatsa wosapweteka m'maso */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: center;
+            padding: 0 15px;
+        }
+
+        /* Notification yoti "Download Phill AI" */
+        .install-banner {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            background: rgba(12, 14, 24, 0.96);
+            border: 1px solid rgba(114, 123, 247, 0.4);
+            border-radius: 16px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 1000000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .install-banner.hidden {
+            display: none !important;
+        }
+
+        .install-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .install-icon-wrap {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #090b12;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .install-text {
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        .install-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #5B7CFA 0%, #8E5CF6 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 9px;
+            padding: 8px 13px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-download:active {
+            transform: scale(0.96);
+        }
+
+        .btn-close {
+            background: transparent;
+            color: rgba(255, 255, 255, 0.65);
+            border: none;
+            font-size: 16px;
+            line-height: 1;
+            padding: 4px 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Notification yolemba "Download Phill AI" ndi button la Download + button lochotsera -->
+    <div id="installBanner" class="install-banner" role="alert">
+        <div class="install-left">
+            <div class="install-icon-wrap">
+                <svg width="40" height="40" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="phillAiGrad" x1="18%" y1="18%" x2="82%" y2="82%">
+                            <stop offset="0%" stop-color="#5B7CFA"/>
+                            <stop offset="55%" stop-color="#7668F8"/>
+                            <stop offset="100%" stop-color="#9055F5"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="512" height="512" fill="#090b12"/>
+                    <rect x="64" y="64" width="384" height="384" rx="104" fill="url(#phillAiGrad)"/>
+                    <!-- Nyenyezi yoyera ya AI pakati -->
+                    <path d="M256 154 C264 218, 294 248, 358 256 C294 264, 264 294, 256 358 C248 294, 218 264, 154 256 C218 248, 248 218, 256 154 Z"
+                          fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linejoin="round"/>
+                    <!-- Plus (+) kumwamba kumanja -->
+                    <path d="M342 134 V178 M320 156 H364" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/>
+                    <!-- Bwalo laling'ono pansi kumanzere -->
+                    <circle cx="166" cy="348" r="18" fill="none" stroke="#FFFFFF" stroke-width="18"/>
+                </svg>
+            </div>
+            <div class="install-text">Download Phill AI</div>
+        </div>
+        <div class="install-actions">
+            <button id="downloadBtn" class="btn-download" type="button">Download</button>
+            <button id="closeBannerBtn" class="btn-close" type="button" aria-label="Close">✕</button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- LINK YANU YA PHILL AI YA LOVABLE YAYIKIDWA KALE M'MUNSIMU -->
+        <iframe src="https://phillai.lovable.app/i8cutwl0mrdelvu0" title="Phill AI"></iframe>
+    </div>
+
+    <!-- Khoma lakuda kwambiri lomwe lili ndi dzina lanu laulemu pansi ponse -->
+    <div class="premium-bottom-shield">
+        <div class="branding-text">Designed & Developed with Heart by Phillimon Isaac</div>
+    </div>
+
+    <script>
+        let deferredPrompt = null;
+        const installBanner = document.getElementById('installBanner');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const closeBannerBtn = document.getElementById('closeBannerBtn');
+
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+            installBanner.classList.add('hidden');
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBanner.classList.remove('hidden');
+        });
+
+        downloadBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            if (outcome === 'accepted') {
+                installBanner.classList.add('hidden');
+            }
+        });
+
+        closeBannerBtn.addEventListener('click', () => {
+            installBanner.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            installBanner.classList.add('hidden');
+            deferredPrompt = null;
+        });
+    </script>
+
+</body>
+</html>
